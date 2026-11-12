@@ -152,13 +152,12 @@ header form button img {
     height: auto;
 }
 
-#menu-btn {
+#menu-btn, #random-btn, #order-name-btn, #order-id-btn {
     font-size: 30px;
     background: none;
     border: none;
     cursor: pointer;
-    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial,;
-    
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial;
 }
 
 nav{
@@ -190,7 +189,7 @@ nav{
     box-shadow: inset 5px 5px 10px rgba(214, 213, 255, 0.514);
 }
 
-#menu-btn {
+#menu-btn, #random-btn, #order-name-btn, #order-id-btn {
     font-family: 'Geist Pixel', display;
     font-weight: bold;
     padding: 5px;

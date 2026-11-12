@@ -1,5 +1,7 @@
-
 const menuBtn = document.getElementById("menu-btn");
+const randomBtn = document.getElementById("random-btn");
+const orderNameBtn = document.getElementById("order-name-btn");
+const orderIdBtn = document.getElementById("order-id-btn");
 const menu = document.getElementById("menu");
 const searchInput = document.getElementById("search-input");
 
@@ -10,6 +12,21 @@ let todosDigimons = [];
 // Menu
 menuBtn.addEventListener("click", () => {
     menu.classList.toggle("aberto");
+});
+
+randomBtn.addEventListener("click", () => {
+    const digimonAleatorio = todosDigimons[Math.floor(Math.random() * todosDigimons.length)];
+    window.location.href = `info.html?digimon=${digimonAleatorio.id}`;
+});
+
+orderNameBtn.addEventListener("click", () => {
+    todosDigimons.sort((a, b) => a.name.localeCompare(b.name));
+    exibirDigimons(todosDigimons);
+});
+
+orderIdBtn.addEventListener("click", () => {
+    todosDigimons.sort((a, b) => a.id - b.id);
+    exibirDigimons(todosDigimons);
 });
 
 // Cria os cartões
