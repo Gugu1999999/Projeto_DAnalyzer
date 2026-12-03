@@ -1,7 +1,8 @@
-const menuBtn = document.getElementById("menu-btn");
+
 const randomBtn = document.getElementById("random-btn");
 const orderNameBtn = document.getElementById("order-name-btn");
 const orderIdBtn = document.getElementById("order-id-btn");
+const orderLevelBtn = document.getElementById("order-level-btn");
 const menu = document.getElementById("menu");
 const searchInput = document.getElementById("search-input");
 
@@ -9,24 +10,62 @@ const listaDigimons = document.getElementById("lista-digimons");
 
 let todosDigimons = [];
 
-// Menu
-menuBtn.addEventListener("click", () => {
+// Impede o envio tradicional do formulário
+searchInput.closest("form").addEventListener("submit", (event) => {
+    event.preventDefault();
+});
+
+// Menu de níveis
+menu.addEventListener("click", async (event) => {
+    const opcao = event.target.closest("[data-level]");
+
+    if (!opcao) return;
+
+    event.preventDefault();
+
+    try {
+        const nivel = opcao.dataset.level;
+        const resultado = await buscarDigimonsPorNivel(nivel);
+
+        exibirDigimons(resultado);
+        menu.classList.remove("aberto");
+
+    } catch (erro) {
+        console.error("Erro ao filtrar nível:", erro);
+    }
+});
+
+// Abre e fecha o menu
+orderLevelBtn.addEventListener("click", () => {
     menu.classList.toggle("aberto");
 });
 
+// Digimon aleatório
 randomBtn.addEventListener("click", () => {
-    const digimonAleatorio = todosDigimons[Math.floor(Math.random() * todosDigimons.length)];
+    if (todosDigimons.length === 0) return;
+
+    const digimonAleatorio =
+        todosDigimons[Math.floor(Math.random() * todosDigimons.length)];
+
     window.location.href = `info.html?digimon=${digimonAleatorio.id}`;
 });
 
+// Ordenar por nome
 orderNameBtn.addEventListener("click", () => {
-    todosDigimons.sort((a, b) => a.name.localeCompare(b.name));
-    exibirDigimons(todosDigimons);
+    const ordenados = [...todosDigimons];
+
+    ordenados.sort((a, b) => a.name.localeCompare(b.name));
+
+    exibirDigimons(ordenados);
 });
 
+// Ordenar por ID
 orderIdBtn.addEventListener("click", () => {
-    todosDigimons.sort((a, b) => a.id - b.id);
-    exibirDigimons(todosDigimons);
+    const ordenados = [...todosDigimons];
+
+    ordenados.sort((a, b) => a.id - b.id);
+
+    exibirDigimons(ordenados);
 });
 
 // Cria os cartões
@@ -93,7 +132,7 @@ async function iniciarCatalogo() {
     }
 }
 
-// Pesquisa
+// Pesquisa por nome ou ID
 searchInput.addEventListener("input", () => {
 
     const pesquisa = searchInput.value.trim().toLowerCase();
@@ -107,11 +146,61 @@ searchInput.addEventListener("input", () => {
     });
 
     exibirDigimons(resultado);
-    
-    searchInput.closest("form").addEventListener("submit", (event) => {
-    event.preventDefault();
-});
 });
 
-// Inicializa
+// Carrega as opções dos filtros
+async function carregarOpcoesFiltro(endpoint, containerId, grupo) {
+
+    const container = document.getElementById(containerId);
+
+    try {
+        const resposta = await fetch(`${API_BASE}/${endpoint}`);
+
+        if (!resposta.ok) {
+            throw new Error(`Erro ao buscar ${endpoint}`);
+        }
+
+        const dados = await resposta.json();
+
+        // Aceita diferentes formatos de resposta
+        const itens = Array.isArray(dados)
+            ? dados
+            : dados.content || [];
+
+        const nomes = [...new Set(
+            itens.map(item =>
+                typeof item === "string" ? item : item.name
+            ).filter(Boolean)
+        )].sort((a, b) => a.localeCompare(b));
+
+        nomes.forEach(nome => {
+
+            const label = document.createElement("label");
+            const input = document.createElement("input");
+
+            input.type = "radio";
+            input.name = grupo;
+            input.value = nome;
+
+            label.appendChild(input);
+            label.appendChild(document.createTextNode(nome));
+
+            container.appendChild(label);
+        });
+
+    } catch (erro) {
+        console.error(`Erro ao carregar ${grupo}:`, erro);
+    }
+}
+
+// Inicializa os filtros
+function iniciarFiltros() {
+
+    carregarOpcoesFiltro("level", "level-options", "level");
+    carregarOpcoesFiltro("type", "type-options", "type");
+    carregarOpcoesFiltro("attribute", "attribute-options", "attribute");
+}
+
+// Inicialização
 iniciarCatalogo();
+iniciarFiltros();

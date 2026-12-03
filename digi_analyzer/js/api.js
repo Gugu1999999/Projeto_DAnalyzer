@@ -46,3 +46,17 @@ async function buscarDigimonPorId(id) {
 
     return await resposta.json();
 }
+
+async function buscarDigimonsPorNivel(nivel) {
+    const url = `${API_BASE}/digimon?level=${encodeURIComponent(nivel)}&pageSize=100`;
+
+    const resposta = await fetch(url);
+
+    if (!resposta.ok) {
+        throw new Error(`Erro HTTP: ${resposta.status}`);
+    }
+
+    const dados = await resposta.json();
+
+    return dados.content || [];
+}

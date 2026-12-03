@@ -16,28 +16,52 @@
                 <button type="submit">
                     <img src="../../assets/svg/Lupa.png" alt="Lupa de pesquisa">
                 </button>
+
+                <section class="radio-group">
+
+                    <fieldset class="level-group">
+                        <legend>Level</legend>
+                        <div id="level-options">
+                            <label>
+                                <input type="radio" name="level" value="all" checked>
+                                All
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="type-group">
+                        <legend>Type</legend>
+                        <div id="type-options">
+                            <label>
+                                <input type="radio" name="type" value="all" checked>
+                                All
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="attribute-group">
+                        <legend>Attribute</legend>
+                        <div id="attribute-options">
+                            <label>
+                                <input type="radio" name="attribute" value="all" checked>
+                                All
+                            </label>
+                        </div>
+                    </fieldset>
+                </section>
             </form>
         </header>
-
         <nav>
-            <button id="menu-btn">Geração</button>
             <button id="random-btn">Random</button>
             <button id="order-name-btn">OrderByName</button>
             <button id="order-id-btn">OrderByID</button>
-
-
+            <button id="order-level-btn">OrderByLevel</button>
             
             <div id="menu">
-                <a href="#">In-Training</a>
-                <a href="#">Rookie</a>
-                <a href="#">Champion</a>
-                <a href="#">Ultimate</a>
-                <a href="#">Mega</a>
-                <a href="#">Super Mega</a>
-                <a href="#">Armadura</a>
-                <a href="#">Híbrido</a>
-                <a href="#">Mega Plus</a>
-                <a href="https://www.pokemon.com/us/pokedex">Bigger, Better, Stronger</a>
+                <a href="#" data-level="Child">Child</a>
+                <a href="#" data-level="Adult">Adult</a>
+                <a href="#" data-level="Ultimate">Ultimate</a>
+                <a href="#" data-level="Perfect">Perfect</a>
             </div>
         </nav>
     </div>

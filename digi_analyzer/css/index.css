@@ -152,7 +152,7 @@ header form button img {
     height: auto;
 }
 
-#menu-btn, #random-btn, #order-name-btn, #order-id-btn {
+#random-btn, #order-name-btn, #order-id-btn, #order-level-btn {
     font-size: 30px;
     background: none;
     border: none;
@@ -183,13 +183,12 @@ nav{
     position: absolute;
     width: 100%;
     z-index: 9999;
-
     display: flex;
     background-color: rgba(62, 81, 153, 0.726);
     box-shadow: inset 5px 5px 10px rgba(214, 213, 255, 0.514);
 }
 
-#menu-btn, #random-btn, #order-name-btn, #order-id-btn {
+#random-btn, #order-name-btn, #order-id-btn, #order-level-btn {
     font-family: 'Geist Pixel', display;
     font-weight: bold;
     padding: 5px;
@@ -198,6 +197,46 @@ nav{
 li > a{
     text-decoration: none;
 }
+
+/* Filtros */
+header form {
+    display: flex;
+    width: 350px;
+    height: 42px;
+
+    background: #f1f1f1;
+    border: 1px solid #cfcfcf;
+    border-radius: 8px;
+
+    overflow: visible;
+
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+
+    position: relative;
+}
+
+.radio-group {
+    display: none;
+
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+
+    width: 100%;
+    padding: 15px;
+    box-sizing: border-box;
+
+    background-color: white;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+
+    z-index: 9999;
+}
+
+header form:focus-within .radio-group {
+    display: block;
+}
+
 
 /* Corpo Principal */
 body {
