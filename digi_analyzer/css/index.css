@@ -4,6 +4,7 @@
     margin: 0px; 
     padding: 0px;
     border: 0px;
+    box-sizing: border-box;
 
     transition: all 0.05s ease-in;
 }
@@ -11,8 +12,15 @@
 :root {
     --main-color: rgb(99, 99, 99);
     --secondary-color: rgba(255, 255, 255, 0.452);
+}
 
-    --font-pixel: 
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
 }
 
 
@@ -22,35 +30,33 @@ header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
 
     background-image: url(../../assets/images/TechBG.png);
     background-size: cover;
     background-repeat: repeat-x;
-    
-    box-shadow: inset 5px 5px 10px rgba(127, 182, 253, 0.699);
-    padding: 5px;
-    
 
-    height: 100px;
+    padding: 5px 10px;
+
+    min-height: 100px;
     box-shadow: 3px 3px 10px rgba(255, 254, 254, 0.493), 
     inset 5px 5px 50px rgba(0, 0, 0, 0.5);
-}
-@media (max-width: 600px) { 
-  header { 
-    flex-direction: column; 
-    justify-content: center; 
-    align-items: center; 
-    height: 400px; 
-  } 
 }
 
 header .LogoDgm {
     width: 300px;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 10 / 3;
+    object-fit: cover;
 }
 
 header form {
     display: flex;
+    position: relative;
+
     width: 350px;
+    max-width: 100%;
     height: 42px;
 
     background: #f1f1f1;
@@ -58,7 +64,7 @@ header form {
     border: 1px solid #cfcfcf;
     border-radius: 8px;
 
-    overflow: hidden;
+    overflow: visible;
 
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
 
@@ -72,9 +78,10 @@ header form:focus-within {
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
 }
 
-header form input {
+header form #search-input {
     flex: 1;
     width: auto;
+    min-width: 0;
     height: 100%;
 
     padding: 0 15px;
@@ -89,26 +96,15 @@ header form input {
     font-size: 20px;
 }
 
-header form input::placeholder {
+header form #search-input::placeholder {
     color: #888;
 }
 
-header input:hover {
-    border-color: rgb(214, 186, 182);
-}
-
-header input:focus {
-    border-color: #bfd84f;
-
-    box-shadow: 0 0 8px rgba(241, 238, 24, 0.25);
-}
-
-header form button:hover {
+header form button[type="submit"]:hover {
     background: #d0d3cd;
 }
 
-
-header form button {
+header form button[type="submit"] {
     width: 46px;
     height: 100%;
 
@@ -119,18 +115,18 @@ header form button {
     background: #dedede;
 
     border-left: 1px solid #c8c8c8;
+    border-radius: 0 7px 7px 0;
 
     cursor: pointer;
 
     transition: 0.2s ease;
 }
 
-
 header form button img {
-    width: 20px;
-    height: 20px;
+    width: 60%;
+    padding: 2px;
+    height: auto;
 }
-
 
 header button:hover {
     transform: translateY(-1px) scale(1.04);
@@ -143,78 +139,48 @@ header button:active {
         inset 0 0 10px rgba(102, 232, 255, 0.6);
 }
 
-#LogoDgm{
-    height: 10px;
-}
-header form button img {
-    width: 60%;
-    padding: 2px;
-    height: auto;
+header button:focus-visible,
+nav button:focus-visible {
+    outline: 3px solid #222;
+    outline-offset: 2px;
 }
 
-#random-btn, #order-name-btn, #order-id-btn, #order-level-btn, #order-release-btn {
-    font-size: 30px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial;
-}
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 10px;
 
-nav{
     background-color: #FFEA98;
     box-shadow: inset 2px -2px 10px #F9B52A, 5px 5px 10px rgba(0, 0, 0, 0.233)
 }
 
-#menu {
-    display: none;
-    flex-direction: column;
-    gap: 15px;
-    padding: 20px;
-    background-color: #222 ;
-}
-
-#menu a {
-    color: white;
-    text-decoration: none;
+nav button {
+    font-size: clamp(16px, 4.5vw, 30px);
+    background: none;
+    border: none;
+    cursor: pointer;
     font-family: 'Geist Pixel', monospace;
-}
-
-#menu.aberto {
-    position: absolute;
-    width: 100%;
-    z-index: 9999;
-    display: flex;
-    background-color: rgba(62, 81, 153, 0.726);
-    box-shadow: inset 5px 5px 10px rgba(214, 213, 255, 0.514);
-}
-
-#random-btn, #order-name-btn, #order-id-btn, #order-level-btn, #order-release-btn {
-    font-family: 'Geist Pixel', display;
     font-weight: bold;
     padding: 5px;
 }
 
-li > a{
-    text-decoration: none;
+nav button:hover:not(:disabled) {
+    background-color: rgba(249, 181, 42, 0.35);
+}
+
+nav button.ativo {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    background-color: rgba(249, 181, 42, 0.35);
+}
+
+nav button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
 /* Filtros */
-header form {
-    display: flex;
-    width: 350px;
-    height: 42px;
-
-    background: #f1f1f1;
-    border: 1px solid #cfcfcf;
-    border-radius: 8px;
-
-    overflow: visible;
-
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-
-    position: relative;
-}
-
 .radio-group {
     display: none;
 
@@ -223,8 +189,9 @@ header form {
     left: 0;
 
     width: 100%;
+    max-height: 70vh;
+    overflow-y: auto;
     padding: 15px;
-    box-sizing: border-box;
 
     background-color: white;
     border: 1px solid #ccc;
@@ -251,7 +218,22 @@ fieldset legend {
 }
 
 fieldset label {
+    display: inline-block;
     margin: 0px 5px 0px 5px
+}
+
+#clear-filters-btn {
+    margin-top: 15px;
+    padding: 6px 12px;
+
+    background-color: #1d1d1d;
+    border-radius: 6px;
+
+    color: white;
+    font-family: 'Geist Pixel', monospace;
+    font-weight: bold;
+
+    cursor: pointer;
 }
 
 input[type="radio"] {
@@ -298,6 +280,11 @@ input[type="radio"]:hover {
     transition: transform 0.2s ease-in-out;
 }
 
+input[type="radio"]:focus-visible {
+    outline: 2px solid #222;
+    outline-offset: 2px;
+}
+
 /* Corpo Principal */
 body {
     display: flex;
@@ -308,18 +295,19 @@ body {
 
 main{
     flex: 1;
+    padding: 10px 0 20px;
     background-image: url(../../assets/images/GridBG.png);
     background-repeat: no-repeat;
     background-size: cover;
 }    
 
-
-main section{
+#status-catalogo {
     width: 95%;
-    height: 90%;
-    position: relative;
-    margin-left: 20px;
-    margin-top: 10px;
+    margin: 0 auto 10px;
+
+    font-family: 'Geist Pixel', monospace;
+    font-size: 14px;
+    color: rgb(40, 40, 40);
 }
 
 main .Cards {
@@ -329,6 +317,54 @@ main .Cards {
 
     width: 95%;
     margin: 0 auto;
+}
+
+.mensagem {
+    grid-column: 1 / -1;
+    padding: 40px 10px;
+
+    text-align: center;
+    font-family: 'Geist Pixel', monospace;
+    font-size: clamp(16px, 3vw, 24px);
+}
+
+.mensagem.erro {
+    color: rgb(150, 20, 20);
+}
+
+.spinner {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    margin-right: 12px;
+    vertical-align: middle;
+
+    border: 4px solid rgba(0, 0, 0, 0.2);
+    border-top-color: rgb(78, 203, 219);
+    border-radius: 50%;
+
+    animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.btn-tentar-novamente {
+    display: block;
+    margin: 15px auto 0;
+    padding: 8px 16px;
+
+    background-color: #1d1d1d;
+    border-radius: 6px;
+
+    color: white;
+    font-family: 'Geist Pixel', monospace;
+    font-weight: bold;
+
+    cursor: pointer;
 }
 
 main section .Card {
@@ -345,50 +381,6 @@ main section .Card {
     cursor: pointer;
 
     transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-main section .Card .card-header {
-    background-image: linear-gradient(to bottom, rgb(97, 228, 252), rgba(158, 247, 247, 0.842));
-    background-size: contain;
-    margin: 0;
-    padding: 20px;
-
-    font-size: clamp(10px, 3vw, 20px);
-    font-family: 'Geist Pixel', display;
-
-}
-
-main section .Card .card-header h1 {
-    text-align: center;
-    font-size: clamp(10px, 3vw, 20px);
-    font-weight: bold;
-}
-
-main section .Card .card-details {
-    margin: 5px;
-    padding: 30px;
-    box-shadow: inset 2px -2px 20px  rgb(78, 203, 219);
-    
-
-    text-align: justify;
-    font-size: clamp(10px, 3vw, 20px);
-    font-weight: bold;
-    font-family: 'Geist Pixel', monospace;
-}
-
-main section .Card  .card-details .btn-details {
-    font-size: clamp(15px, 3vw, 25px);
-    font-weight: bold;
-    font-family: 'Geist Pixel', monospace;
-    padding: 2px;
-    border-radius: 5px;
-}
-
-main section .Card  .card-details .btn-details:hover {
-    transform: scale(1.05);
-
-    background-color: rgba(208, 240, 250, 0.918);
-    cursor: pointer;
 }
 
 main section .Card:hover {
@@ -429,7 +421,7 @@ main section .Card:focus-visible {
     font-size: 13px;
 }
 
-.card-info h1 {
+.card-info h2 {
     font-family: Arial, sans-serif;
     font-size: 18px;
     font-weight: 600;
@@ -440,45 +432,16 @@ main section .Card:focus-visible {
     word-break: normal;
 }
 
-
-.card-types {
-    display: flex;
-    gap: 5px;
-}
-
-.card-types .type {
-    flex: 1;
-    text-align: center;
-    padding: 4px;
-    border-radius: 4px;
-
-    color: rgb(253, 253, 253);
-
-    font-family: Arial, sans-serif;
-    font-size: 12px;
-    font-weight: bold;
-}
-
-.tipo {
-    background-color: rgb(119, 168, 63);
-}
-
-.atributo {
-    background-color: rgb(109, 153, 7);
-}
-
 /*Rodapé*/
 
 footer{
-    height: 100px;
-    padding: 10px;
-    padding-top: 30px;
+    min-height: 100px;
+    padding: 30px 10px 10px;
     margin-top: auto;
 
     background-color: rgba(255, 255, 255, 0.726);
     background-position: top;
     background-size: cover;
-    box-shadow: inset 10px 10px 10px rgba(189, 230, 240, 0.801);
     
     text-align: center;
     box-shadow: inset 2px 10px 20px 2px rgba(230, 230, 230, 0.253);
@@ -501,6 +464,50 @@ footer p {
     color: rgba(7, 7, 7, 0.74);
 }
 
-.hide {
-    display: none !important;
+/* Responsividade */
+
+@media (max-width: 1100px) {
+    main .Cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    header {
+        flex-direction: column;
+        justify-content: center;
+        padding: 10px;
+    }
+
+    header form {
+        width: 100%;
+        max-width: 420px;
+    }
+
+    main .Cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    main section .Card {
+        min-height: 0;
+    }
+
+    .card-image {
+        height: 160px;
+    }
+
+    .card-info h2 {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 340px) {
+    main .Cards {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    header form #search-input {
+        font-size: 16px;
+    }
 }

@@ -3,44 +3,23 @@ const randomBtn = document.getElementById("random-btn");
 const orderNameBtn = document.getElementById("order-name-btn");
 const orderIdBtn = document.getElementById("order-id-btn");
 const orderLevelBtn = document.getElementById("order-level-btn");
-const menu = document.getElementById("menu");
+const clearFiltersBtn = document.getElementById("clear-filters-btn");
 const searchInput = document.getElementById("search-input");
+const statusCatalogo = document.getElementById("status-catalogo");
 
 const listaDigimons = document.getElementById("lista-digimons");
-let digimonsComRelease = null;
-let todosDigimons = [];
 
-// Impede o envio tradicional do formulário
+const ordemDosNiveis = ["Baby I", "Baby II", "Child", "Adult", "Perfect", "Ultimate", "Armor", "Hybrid", "Unknown"];
+
+let todosDigimons = [];
+let ordenacaoAtual = "id";
+let quantidadeExibida = 0;
+let textoProgresso = "";
+
 searchInput.closest("form").addEventListener("submit", (event) => {
     event.preventDefault();
 });
 
-// Menu de níveis
-menu.addEventListener("click", async (event) => {
-    const opcao = event.target.closest("[data-level]");
-
-    if (!opcao) return;
-
-    event.preventDefault();
-
-    try {
-        const nivel = opcao.dataset.level;
-        const resultado = await buscarDigimonsPorNivel(nivel);
-
-        exibirDigimons(resultado);
-        menu.classList.remove("aberto");
-
-    } catch (erro) {
-        console.error("Erro ao filtrar nível:", erro);
-    }
-});
-
-// Abre e fecha o menu
-orderLevelBtn.addEventListener("click", () => {
-    menu.classList.toggle("aberto");
-});
-
-// Digimon aleatório
 randomBtn.addEventListener("click", () => {
     if (todosDigimons.length === 0) return;
 
@@ -50,261 +29,108 @@ randomBtn.addEventListener("click", () => {
     window.location.href = `info.html?digimon=${digimonAleatorio.id}`;
 });
 
-// Ordenar por nome
-orderNameBtn.addEventListener("click", () => {
-    const ordenados = [...todosDigimons];
-
-    ordenados.sort((a, b) => a.name.localeCompare(b.name));
-
-    exibirDigimons(ordenados);
-});
-
-// Ordenar por ID
-orderIdBtn.addEventListener("click", () => {
-    const ordenados = [...todosDigimons];
-
-    ordenados.sort((a, b) => a.id - b.id);
-
-    exibirDigimons(ordenados);
-});
-
-async function carregarDatasLancamento() {
-
-    const resultados = [];
-    let indice = 0;
-
-    async function trabalhador() {
-
-        while (indice < todosDigimons.length) {
-
-            const posicao = indice++;
-            const digimon = todosDigimons[posicao];
-
-            try {
-                const detalhes = await buscarDigimonPorId(digimon.id);
-
-                resultados[posicao] = {
-                    ...digimon,
-                    releaseDate: detalhes.releaseDate || null
-                };
-
-            } catch (erro) {
-                console.error(`Erro ao buscar ${digimon.name}:`, erro);
-
-                resultados[posicao] = {
-                    ...digimon,
-                    releaseDate: null
-                };
-            }
-        }
-    }
-
-    const trabalhadores = Array.from(
-        { length: 8 },
-        () => trabalhador()
-    );
-
-    await Promise.all(trabalhadores);
-
-    return resultados;
+function obterFiltroSelecionado(grupo) {
+    return document.querySelector(`input[name="${grupo}"]:checked`).value;
 }
 
-orderReleaseBtn.addEventListener("click", async () => {
+function posicaoDoNivel(digimon) {
+    const posicoes = (digimon.levels || [])
+        .map(nivel => ordemDosNiveis.indexOf(nivel))
+        .filter(posicao => posicao !== -1);
 
-    try {
+    if (posicoes.length === 0) return 999;
 
-        if (!digimonsComRelease) {
-            orderReleaseBtn.disabled = true;
-            orderReleaseBtn.textContent = "Carregando datas...";
+    return Math.min(...posicoes);
+}
 
-            digimonsComRelease = await carregarDatasLancamento();
+function obterAnoRelease(digimon) {
+    const ano = Number(digimon.releaseDate);
+
+    if (
+        !digimon.releaseCarregado ||
+        !digimon.releaseDate ||
+        !Number.isFinite(ano)
+    ) {
+        return null;
+    }
+
+    return ano;
+}
+
+function compararDigimons(a, b) {
+    if (ordenacaoAtual === "name") {
+        return String(a.name).localeCompare(String(b.name)) || a.id - b.id;
+    }
+
+    if (ordenacaoAtual === "level") {
+        return (
+            posicaoDoNivel(a) - posicaoDoNivel(b) ||
+            String(a.name).localeCompare(String(b.name)) ||
+            a.id - b.id
+        );
+    }
+
+    if (ordenacaoAtual === "release") {
+        const anoA = obterAnoRelease(a);
+        const anoB = obterAnoRelease(b);
+
+        if (anoA === null && anoB !== null) return 1;
+        if (anoA !== null && anoB === null) return -1;
+
+        if (anoA !== null && anoB !== null && anoA !== anoB) {
+            return anoA - anoB;
         }
 
-        const ordenados = [...digimonsComRelease];
-
-        ordenados.sort((a, b) => {
-
-            if (!a.releaseDate) return 1;
-            if (!b.releaseDate) return -1;
-
-            return Number(a.releaseDate) - Number(b.releaseDate);
-        });
-
-        exibirDigimons(ordenados);
-
-    } catch (erro) {
-        console.error("Erro ao ordenar por data:", erro);
-
-    } finally {
-        orderReleaseBtn.disabled = false;
-        orderReleaseBtn.textContent = "OrderByRelease";
+        return String(a.name).localeCompare(String(b.name)) || a.id - b.id;
     }
-});
 
-// Cria os cartões
-function criarCard(digimon) {
-
-    const card = document.createElement("article");
-    card.classList.add("Card");
-
-    card.dataset.digimon = digimon.id;
-
-    const imagem = document.createElement("img");
-    imagem.classList.add("card-image");
-    imagem.src = digimon.image;
-    imagem.alt = digimon.name;
-    imagem.loading = "lazy";
-
-    const informacoes = document.createElement("div");
-    informacoes.classList.add("card-info");
-
-    const numero = document.createElement("span");
-    numero.classList.add("card-number");
-    numero.textContent = `#${digimon.id}`;
-
-    const nome = document.createElement("h1");
-    nome.textContent = digimon.name;
-
-    informacoes.appendChild(numero);
-    informacoes.appendChild(nome);
-
-    card.appendChild(imagem);
-    card.appendChild(informacoes);
-
-    // Abre a página de informações
-    card.addEventListener("click", () => {
-        window.location.href = `info.html?digimon=${digimon.id}`;
-    });
-
-    listaDigimons.appendChild(card);
+    return a.id - b.id;
 }
 
-// Exibe os Digimons na tela
-function exibirDigimons(digimons) {
-
-    listaDigimons.innerHTML = "";
-
-    digimons.forEach(digimon => {
-        criarCard(digimon);
-    });
+function marcarBotaoDeOrdenacao() {
+    orderNameBtn.classList.toggle("ativo", ordenacaoAtual === "name");
+    orderIdBtn.classList.toggle("ativo", ordenacaoAtual === "id");
+    orderLevelBtn.classList.toggle("ativo", ordenacaoAtual === "level");
+    orderReleaseBtn.classList.toggle("ativo", ordenacaoAtual === "release");
 }
 
-// Carrega os dados da API
-async function iniciarCatalogo() {
+function atualizarStatus() {
+    let texto = `${quantidadeExibida} de ${todosDigimons.length} Digimons exibidos`;
 
-    try {
-        todosDigimons = await buscarTodosDigimons();
-
-        exibirDigimons(todosDigimons);
-
-    } catch (erro) {
-        console.error("Erro ao carregar Digimons:", erro);
-
-        listaDigimons.textContent =
-            "Não foi possível carregar os Digimons.";
+    if (textoProgresso) {
+        texto += ` - ${textoProgresso}`;
     }
+
+    statusCatalogo.textContent = texto;
 }
 
-
-// Pesquisa por nome ou ID
-searchInput.addEventListener("input", () => {
+function atualizarCatalogo() {
 
     const pesquisa = searchInput.value.trim().toLowerCase();
+    const level = obterFiltroSelecionado("level");
+    const type = obterFiltroSelecionado("type");
+    const attribute = obterFiltroSelecionado("attribute");
 
     const resultado = todosDigimons.filter(digimon => {
 
-        const nome = digimon.name.toLowerCase();
+        const nome = String(digimon.name).toLowerCase();
         const id = String(digimon.id);
 
-        return nome.includes(pesquisa) || id.includes(pesquisa);
-    });
-
-    exibirDigimons(resultado);
-});
-
-// Carrega as opções dos filtros
-async function carregarOpcoesFiltro(endpoint, containerId, grupo) {
-
-    const container = document.getElementById(containerId);
-
-    try {
-        const resposta = await fetch(`${API_BASE}/${endpoint}`);
-
-        if (!resposta.ok) {
-            throw new Error(`Erro ao buscar ${endpoint}`);
-        }
-
-        const dados = await resposta.json();
-
-        // Aceita diferentes formatos de resposta
-        const itens = dados.content?.fields || [];
-
-        const nomes = [...new Set(
-            itens.map(item =>
-                typeof item === "string" ? item : item.name
-            ).filter(Boolean)
-        )].sort((a, b) => a.localeCompare(b));
-
-        nomes.forEach(nome => {
-
-            const label = document.createElement("label");
-            const input = document.createElement("input");
-
-            input.type = "radio";
-            input.name = grupo;
-            input.value = nome;
-
-            label.appendChild(input);
-            label.appendChild(document.createTextNode(nome));
-
-            container.appendChild(label);
-        });
-
-    } catch (erro) {
-        console.error(`Erro ao carregar ${grupo}:`, erro);
-    }
-}
-
-
-function filtrarDigimons() {
-
-    const pesquisa = searchInput.value.trim().toLowerCase();
-
-    // Recupera os filtros selecionados
-    const level = document.querySelector(
-        'input[name="level"]:checked'
-    ).value;
-
-    const type = document.querySelector(
-        'input[name="type"]:checked'
-    ).value;
-
-    const attribute = document.querySelector(
-        'input[name="attribute"]:checked'
-    ).value;
-
-    const resultado = todosDigimons.filter(digimon => {
-
-        const nome = digimon.name.toLowerCase();
-        const id = String(digimon.id);
-
-        // Pesquisa por nome ou ID
         const correspondePesquisa =
             nome.includes(pesquisa) ||
             id.includes(pesquisa);
 
-        // Verifica Level, Type e Attribute
         const correspondeLevel =
             level === "all" ||
-            digimon.levels?.some(item => item.level === level);
+            (digimon.levels || []).includes(level);
 
         const correspondeType =
             type === "all" ||
-            digimon.types?.some(item => item.type === type);
+            (digimon.types || []).includes(type);
 
         const correspondeAttribute =
             attribute === "all" ||
-            digimon.attributes?.some(item => item.attribute === attribute);
+            (digimon.attributes || []).includes(attribute);
 
         return (
             correspondePesquisa &&
@@ -314,59 +140,244 @@ function filtrarDigimons() {
         );
     });
 
+    resultado.sort(compararDigimons);
+
     exibirDigimons(resultado);
 }
 
-// Pesquisa por nome ou ID
-searchInput.addEventListener("input", filtrarDigimons);
+orderNameBtn.addEventListener("click", () => {
+    ordenacaoAtual = "name";
+    marcarBotaoDeOrdenacao();
+    atualizarCatalogo();
+});
 
-async function buscarDigimonsComRelease(digimons) {
-    const resultado = [];
-    const tamanhoLote = 20;
+orderIdBtn.addEventListener("click", () => {
+    ordenacaoAtual = "id";
+    marcarBotaoDeOrdenacao();
+    atualizarCatalogo();
+});
 
-    for (let inicio = 0; inicio < digimons.length; inicio += tamanhoLote) {
-        const lote = digimons.slice(inicio, inicio + tamanhoLote);
+orderLevelBtn.addEventListener("click", () => {
+    ordenacaoAtual = "level";
+    marcarBotaoDeOrdenacao();
+    atualizarCatalogo();
+});
 
-        const detalhes = await Promise.all(
-            lote.map(async (digimon) => {
-                try {
-                    const dados = await buscarDigimonPorId(digimon.id);
+orderReleaseBtn.addEventListener("click", () => {
+    ordenacaoAtual = "release";
+    marcarBotaoDeOrdenacao();
+    atualizarCatalogo();
+});
 
-                    return {
-                        ...digimon,
-                        releaseDate: dados.releaseDate || null
-                    };
+searchInput.addEventListener("input", atualizarCatalogo);
 
-                } catch (erro) {
-                    console.error(
-                        `Não foi possível obter a data de lançamento de ${digimon.name}:`,
-                        erro
-                    );
+document.querySelector(".radio-group").addEventListener("change", atualizarCatalogo);
 
-                    return {
-                        ...digimon,
-                        releaseDate: null
-                    };
-                }
-            })
-        );
+clearFiltersBtn.addEventListener("click", () => {
+    document.querySelectorAll('.radio-group input[value="all"]').forEach(opcao => {
+        opcao.checked = true;
+    });
 
-        resultado.push(...detalhes);
+    atualizarCatalogo();
+});
+
+function abrirInformacoes(id) {
+    window.location.href = `info.html?digimon=${id}`;
+}
+
+// Cria os cartões
+function criarCard(digimon) {
+
+    const card = document.createElement("article");
+    card.classList.add("Card");
+
+    card.dataset.digimon = digimon.id;
+    card.tabIndex = 0;
+    card.setAttribute("role", "link");
+    card.setAttribute("aria-label", `${digimon.name}, número ${digimon.id}`);
+
+    const imagem = document.createElement("img");
+    imagem.classList.add("card-image");
+    imagem.src = digimon.image;
+    imagem.alt = digimon.name;
+    imagem.loading = "lazy";
+
+    imagem.addEventListener("error", () => {
+        imagem.src = "../../assets/images/digimon.webp";
+    }, { once: true });
+
+    const informacoes = document.createElement("div");
+    informacoes.classList.add("card-info");
+
+    const numero = document.createElement("span");
+    numero.classList.add("card-number");
+    numero.textContent = `#${digimon.id}`;
+
+    const nome = document.createElement("h2");
+    nome.textContent = digimon.name;
+
+    informacoes.appendChild(numero);
+    informacoes.appendChild(nome);
+
+    card.appendChild(imagem);
+    card.appendChild(informacoes);
+
+    card.addEventListener("click", () => {
+        abrirInformacoes(digimon.id);
+    });
+
+    card.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            abrirInformacoes(digimon.id);
+        }
+    });
+
+    return card;
+}
+
+// Exibe os Digimons na tela
+function exibirDigimons(digimons) {
+
+    listaDigimons.innerHTML = "";
+
+    quantidadeExibida = digimons.length;
+    atualizarStatus();
+
+    if (digimons.length === 0) {
+        const mensagem = document.createElement("p");
+        mensagem.classList.add("mensagem");
+        mensagem.textContent = "Nenhum Digimon encontrado.";
+
+        listaDigimons.appendChild(mensagem);
+        return;
     }
 
-    return resultado;
+    const cards = document.createDocumentFragment();
+
+    digimons.forEach(digimon => {
+        cards.appendChild(criarCard(digimon));
+    });
+
+    listaDigimons.appendChild(cards);
 }
 
-// Inicializa os filtros
-function iniciarFiltros() {
+function exibirCarregando() {
+    listaDigimons.innerHTML = "";
+    statusCatalogo.textContent = "";
 
-    carregarOpcoesFiltro("level", "level-options", "level");
-    carregarOpcoesFiltro("type", "type-options", "type");
-    carregarOpcoesFiltro("attribute", "attribute-options", "attribute");
+    const mensagem = document.createElement("p");
+    mensagem.id = "carregando";
+    mensagem.classList.add("mensagem");
+
+    const indicador = document.createElement("span");
+    indicador.classList.add("spinner");
+
+    mensagem.appendChild(indicador);
+    mensagem.appendChild(document.createTextNode("Carregando Digimons..."));
+
+    listaDigimons.appendChild(mensagem);
 }
 
-console.log("Index.js executou até o final!");
+function exibirErro() {
+    listaDigimons.innerHTML = "";
+    statusCatalogo.textContent = "";
 
-// Inicialização
+    const mensagem = document.createElement("p");
+    mensagem.classList.add("mensagem", "erro");
+    mensagem.textContent =
+        "Não foi possível carregar os Digimons. Verifique sua conexão e tente novamente.";
+
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.classList.add("btn-tentar-novamente");
+    botao.textContent = "Tentar novamente";
+    botao.addEventListener("click", iniciarCatalogo);
+
+    mensagem.appendChild(botao);
+    listaDigimons.appendChild(mensagem);
+}
+
+function adicionarOpcaoFiltro(container, grupo, nome, selecionado) {
+
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+
+    input.type = "radio";
+    input.name = grupo;
+    input.value = nome;
+    input.checked = selecionado;
+
+    label.appendChild(input);
+    label.appendChild(document.createTextNode(nome));
+
+    container.appendChild(label);
+}
+
+// Monta as opções dos filtros a partir dos dados carregados
+function montarOpcoesFiltro(containerId, grupo, propriedade) {
+
+    const container = document.getElementById(containerId);
+    const selecionado = obterFiltroSelecionado(grupo);
+
+    const nomes = [...new Set(
+        todosDigimons.flatMap(digimon => digimon[propriedade] || [])
+    )].sort((a, b) => a.localeCompare(b));
+
+    while (container.children.length > 1) {
+        container.lastChild.remove();
+    }
+
+    nomes.forEach(nome => {
+        adicionarOpcaoFiltro(container, grupo, nome, nome === selecionado);
+    });
+
+    if (selecionado !== "all" && !nomes.includes(selecionado)) {
+        container.querySelector('input[value="all"]').checked = true;
+    }
+}
+
+function montarFiltros() {
+    montarOpcoesFiltro("level-options", "level", "levels");
+    montarOpcoesFiltro("type-options", "type", "types");
+    montarOpcoesFiltro("attribute-options", "attribute", "attributes");
+}
+
+// Carrega os dados da API
+async function iniciarCatalogo() {
+
+    exibirCarregando();
+
+    try {
+        todosDigimons = await carregarListaDigimons();
+
+    } catch (erro) {
+        console.error("Erro ao carregar Digimons:", erro);
+        exibirErro();
+        return;
+    }
+
+    montarFiltros();
+    atualizarCatalogo();
+
+   const pendentes = todosDigimons.filter(digimon => !digimon.detalhes || !digimon.releaseCarregado).length;
+
+    if (pendentes === 0) return;
+
+    textoProgresso = "carregando dados dos filtros, os resultados filtrados ainda estão incompletos";
+    atualizarStatus();
+
+    const falhas = await carregarDetalhes(todosDigimons, (concluidos, total) => {
+        textoProgresso = `carregando dados dos filtros (${concluidos}/${total}), os resultados filtrados ainda estão incompletos`;
+        atualizarStatus();
+    });
+
+    textoProgresso = falhas > 0
+        ? `${falhas} Digimons sem dados de filtro, nova tentativa na próxima visita`
+        : "";
+
+    montarFiltros();
+    atualizarCatalogo();
+}
+
 iniciarCatalogo();
-iniciarFiltros();

@@ -4,17 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cartão D_A</title>
-    <link rel="stylesheet" href="/digi_analyzer/css/index.css">
+    <link rel="stylesheet" href="../css/index.css">
 </head>
 <body>
     <div class="fixed-header">
         <header>
-            <img class="LogoDgm"  src="../../assets/images/logodigimon.png" alt="Logo do Cartão D_A">
+            <img class="LogoDgm" src="../../assets/images/LogoDigimon.png" alt="Logo do Cartão D_A">
 
             <form>
-                <input type="text" id="search-input" placeholder="procure um digimon aqui...">
-                <button type="submit">
-                    <img src="../../assets/svg/Lupa.png" alt="Lupa de pesquisa">
+                <input type="text" id="search-input" placeholder="procure um digimon aqui..." aria-label="Pesquisar Digimon por nome ou ID" autocomplete="off">
+                <button type="submit" aria-label="Pesquisar">
+                    <img src="../../assets/svg/Lupa.png" alt="">
                 </button>
 
                 <section class="radio-group">
@@ -48,28 +48,25 @@
                             </label>
                         </div>
                     </fieldset>
+
+                    <button type="button" id="clear-filters-btn">Limpar filtros</button>
                 </section>
             </form>
         </header>
         <nav>
-            <button id="order-release-btn">OrderByRelease</button>
-            <button id="random-btn">Random</button>
-            <button id="order-name-btn">OrderByName</button>
-            <button id="order-id-btn">OrderByID</button>
-            <button id="order-level-btn">OrderByLevel</button>
-            
-            <div id="menu">
-                <a href="#" data-level="Child">Child</a>
-                <a href="#" data-level="Adult">Adult</a>
-                <a href="#" data-level="Ultimate">Ultimate</a>
-                <a href="#" data-level="Perfect">Perfect</a>
-            </div>
+            <button type="button" id="order-release-btn" title="Ordenar por data de lançamento">OrderByRelease</button>
+            <button type="button" id="random-btn">Random</button>
+            <button type="button" id="order-name-btn">OrderByName</button>
+            <button type="button" id="order-id-btn" class="ativo">OrderByID</button>
+            <button type="button" id="order-level-btn">OrderByLevel</button>
         </nav>
     </div>
-    
+
     <main>
+        <h1 class="sr-only">Catálogo de Digimons</h1>
+        <p id="status-catalogo" aria-live="polite"></p>
         <section class="Cards" id="lista-digimons">
-            <p id="carregando">Carregando Digimons...</p>
+            <p id="carregando" class="mensagem"><span class="spinner"></span>Carregando Digimons...</p>
         </section>
     </main>
 
@@ -80,7 +77,7 @@
         <p>©2026 Digimon. ©1997 - 2026 Akiyoshi Hongo, Toei Animation. TM, ® Bandai.</p>
     </footer>
 
-    <script src="/digi_analyzer/js/api.js"></script>
-    <script src="/digi_analyzer/js/index.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/index.js"></script>
 </body>
 </html>

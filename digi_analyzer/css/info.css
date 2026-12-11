@@ -15,8 +15,10 @@ header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
     min-height: 100px;
-    max-height: 150px;
+    padding: 5px 10px;
 
     background-image: url(../../assets/images/TechBG.png);
     background-size: cover;
@@ -31,6 +33,10 @@ header {
 
 header .LogoDgm {
     width: 300px;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 10 / 3;
+    object-fit: cover;
 }
 
 header h1 {
@@ -58,23 +64,39 @@ main section {
     width: 100%;
 }
 
+.Digimon {
+    justify-content: center;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 20px 10px;
+}
+
 .Digimon img {
-    width: 50vw;
+    width: 100%;
     max-width: 650px;
-    min-width: 300px;
     height: auto;
 }
 
 .digimon-info {
     display: flex;
+    flex: 1 1 300px;
     flex-direction: column;
     justify-content: center;
+    min-width: 0;
+    max-width: 650px;
+}
+
+#digimon-name {
+    font-size: 2em;
+    overflow-wrap: anywhere;
 }
 
 /* INFORMAÇÕES */
 
 .digimon-details {
-    min-width: 40vw;
+    flex: 1 1 300px;
+    min-width: 0;
+    max-width: 700px;
     padding: 10px;
 
     background-image: radial-gradient(
@@ -123,7 +145,7 @@ main section {
     list-style: none;
 }
 
-.digimon-evolu .digimon {
+.digimon-evolu a {
     display: block;
 
     padding: 8px 14px;
@@ -137,7 +159,8 @@ main section {
     font-size: 18px;
 }
 
-.digimon-evolu .digimon:hover {
+.digimon-evolu a:hover,
+.digimon-evolu a:focus-visible {
     background-color: rgba(255, 255, 255, 0.85);
     transform: translateX(5px);
 }
@@ -147,6 +170,7 @@ main section {
 footer {
     display: flex;
     justify-content: center;
+    align-items: center;
 
     height: auto;
     padding: 30px 10px;
@@ -176,22 +200,7 @@ footer p {
 }
 
 /* RODAPÉ */
-#botao-anterior {
-    background-color: rgb(0, 0, 0);
-    border-radius: 10px;
-
-    color: rgb(255, 255, 255);
-
-    font-weight: bold;
-    font-size: 12px;
-
-    margin: 20px;
-    padding: 10px;
-
-    cursor: pointer;
-    box-shadow: 5px 5px 5px rgba(119, 93, 93, 0.219);
-}
-
+#botao-anterior,
 #botao-proximo {
     background-color: rgb(0, 0, 0);
     border-radius: 10px;
@@ -208,14 +217,42 @@ footer p {
     box-shadow: 5px 5px 5px rgba(119, 93, 93, 0.219);
 }
 
+#botao-anterior:hover:not(:disabled),
+#botao-proximo:hover:not(:disabled),
+#botao-anterior:focus-visible,
+#botao-proximo:focus-visible {
+    background-color: rgb(69, 69, 82);
+    outline: 2px solid rgb(69, 69, 82);
+    outline-offset: 2px;
+}
+
+#botao-anterior:disabled,
+#botao-proximo:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
 
 /* RESPONSIVIDADE */
+
+@media (max-width: 900px) {
+
+    .Digimon {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .digimon-info,
+    .digimon-details {
+        flex: none;
+        width: 100%;
+    }
+}
 
 @media (max-width: 650px) {
 
     header {
         justify-content: center;
-        height: auto;
     }
 
     footer {
@@ -224,33 +261,20 @@ footer p {
     }
 
     .Digimon {
-        flex-direction: column;
-        align-items: center;
         padding-bottom: 20px;
     }
 
     .digimon-info {
-        max-width: 500px;
         padding: 10px 10px 40px;
     }
 
-    .digimon-info img {
-        max-width: 500px;
-        min-width: 300px;
-        padding-left: 15%;
-    }
-
-    .digimon-details {
-        max-width: 500px;
-        min-width: 300px;
-    }
-
     #digimon-name {
-        margin: 10px 0 0 30px;
+        margin: 10px 0 0 0;
         padding: 8px 15px;
 
         color: rgb(50, 50, 60);
         font-size: clamp(30px, 4vw, 55px);
+        overflow-wrap: anywhere;
 
         border-left: 6px solid rgb(50, 50, 60);
         background-color: rgba(255, 255, 255, 0.35);

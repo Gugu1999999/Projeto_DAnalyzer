@@ -3,7 +3,19 @@ const parametros = new URLSearchParams(window.location.search);
 
 const id = parametros.get("digimon");
 
-// Retorna o primeiro valor encontrado em uma lista
+const nomeDigimon = document.getElementById("digimon-name");
+const imagemDigimon = document.getElementById("digimon-image");
+const botaoAnterior = document.getElementById("botao-anterior");
+const botaoProximo = document.getElementById("botao-proximo");
+
+let idAnterior = null;
+let idProximo = null;
+
+function idValido(valor) {
+    return /^[1-9][0-9]*$/.test(valor || "");
+}
+
+// Retorna os valores encontrados em uma lista
 function obterValores(lista, propriedade) {
 
     if (!Array.isArray(lista)) {
@@ -17,6 +29,15 @@ function obterValores(lista, propriedade) {
     return valores.length > 0
         ? valores.join(", ")
         : "Não informado";
+}
+
+function limparCaracteristicas() {
+    ["Nivel", "Tipo", "Atributo", "Campo", "Capacidade"].forEach(campo => {
+        document.getElementById(campo).textContent = "";
+    });
+
+    document.getElementById("digimon-evolucoes").innerHTML = "";
+    imagemDigimon.removeAttribute("src");
 }
 
 // Exibe as evoluções
@@ -53,8 +74,14 @@ function exibirEvolucoes(lista) {
 async function carregarInformacoes() {
 
     if (!id) {
-        document.getElementById("digimon-name").textContent =
-            "Nenhum Digimon selecionado.";
+        nomeDigimon.textContent = "Nenhum Digimon selecionado.";
+        limparCaracteristicas();
+        return;
+    }
+
+    if (!idValido(id)) {
+        nomeDigimon.textContent = "Identificador de Digimon inválido.";
+        limparCaracteristicas();
         return;
     }
 
@@ -62,15 +89,22 @@ async function carregarInformacoes() {
 
         const dados = await buscarDigimonPorId(id);
 
+        if (!dados || !dados.name) {
+            throw new Error("Resposta sem dados do Digimon");
+        }
+
+        document.title = `${dados.name} - Cartão D_A`;
+
         // Nome
-        document.getElementById("digimon-name").textContent =
-            dados.name;
+        nomeDigimon.textContent = dados.name;
 
         // Imagem
-        const imagem = document.getElementById("digimon-image");
+        imagemDigimon.src = dados.images?.[0]?.href || dados.image || "../../assets/images/digimon.webp";
+        imagemDigimon.alt = dados.name;
 
-        imagem.src = dados.images?.[0]?.href || dados.image || "";
-        imagem.alt = dados.name;
+        imagemDigimon.addEventListener("error", () => {
+            imagemDigimon.src = "../../assets/images/digimon.webp";
+        }, { once: true });
 
         // Características
         document.getElementById("Nivel").textContent =
@@ -95,37 +129,59 @@ async function carregarInformacoes() {
 
         console.error("Erro ao carregar informações:", erro);
 
-        document.getElementById("digimon-name").textContent =
-            "Não foi possível encontrar esse Digimon.";
+        limparCaracteristicas();
+
+        if (erro.status === 404 || erro.status === 400) {
+            nomeDigimon.textContent = "Digimon não encontrado.";
+        } else {
+            nomeDigimon.textContent =
+                "Não foi possível carregar o Digimon. Verifique sua conexão e tente novamente.";
+        }
+    }
+}
+
+botaoAnterior.addEventListener("click", () => {
+    if (idAnterior !== null) {
+        window.location.href = `info.html?digimon=${idAnterior}`;
+    }
+});
+
+botaoProximo.addEventListener("click", () => {
+    if (idProximo !== null) {
+        window.location.href = `info.html?digimon=${idProximo}`;
+    }
+});
+
+// Sistema de avanço e retrocesso de digimons, usando somente IDs que existem
+async function configurarNavegacao() {
+
+    if (!idValido(id)) return;
+
+    try {
+        const digimons = await carregarListaDigimons();
+
+        const ids = digimons
+            .map(digimon => digimon.id)
+            .sort((a, b) => a - b);
+
+        const posicao = ids.indexOf(Number(id));
+
+        if (posicao === -1) return;
+
+        if (posicao > 0) {
+            idAnterior = ids[posicao - 1];
+            botaoAnterior.disabled = false;
+        }
+
+        if (posicao < ids.length - 1) {
+            idProximo = ids[posicao + 1];
+            botaoProximo.disabled = false;
+        }
+
+    } catch (erro) {
+        console.error("Erro ao carregar a lista para a navegação:", erro);
     }
 }
 
 carregarInformacoes();
-
-// Sistema de avanço e retrocesso de digimons
-async function atualizarId(id) {
-    const dados = await buscarDigimons();
-    const quantidadeDigimons = dados.pageable.totalElements;
-    const idAtual = Number(id);
-
-
-    const botaoAnterior = document.getElementById("botao-anterior");
-    const botaoProximo = document.getElementById("botao-proximo");
-
-    botaoProximo.disabled = idAtual >= quantidadeDigimons;
-    botaoAnterior.disabled = idAtual < 1;
-
-    botaoProximo.addEventListener("click", () => {
-        if (idAtual < quantidadeDigimons) {
-            window.location.href = `info.html?digimon=${idAtual + 1}`;
-        }
-    });
-
-    botaoAnterior.addEventListener("click", () => {
-        if (idAtual >= 1) {
-            window.location.href = `info.html?digimon=${idAtual - 1}`;
-        }
-    });
-}
-
-atualizarId(id);
+configurarNavegacao();

@@ -4,19 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cartão D_A</title>
-    <link rel="stylesheet" href="/digi_analyzer/css/info.css">
+    <link rel="stylesheet" href="../css/info.css">
 </head>
 <body>
     <header>
-        <img class="LogoDgm"  src="../../assets/images/logodigimon.png" alt="Logo do Cartão D_A">
+        <img class="LogoDgm"  src="../../assets/images/LogoDigimon.png" alt="Logo do Cartão D_A">
         <h1>DIGIMON - INFO</h1>
     </header>
     
     <main>
         <section class="Digimon">
             <div class="digimon-info">
-                <img id="digimon-image" src="" alt="">
-                <h1 id="digimon-name"></h1>
+                <img id="digimon-image" alt="">
+                <h2 id="digimon-name">Carregando...</h2>
             </div>
 
             <div class="digimon-details">
@@ -38,7 +38,7 @@
     </main>
 
     <footer>
-        <button id="botao-anterior">Digimon anterior</button>
+        <button type="button" id="botao-anterior" disabled>Digimon anterior</button>
         <div>
             <a href="#">Terms of use</a>
             <a href="#">Privacy Policy</a>
@@ -46,9 +46,9 @@
             <p>©2026 Digimon. ©1997 - 2026 Akiyoshi Hongo, Toei Animation. TM, ® Bandai.</p>
             <a href="index.html">☚ Voltar ao inicio</a>
         </div>
-        <button id="botao-proximo">Próximo digimon</button>
+        <button type="button" id="botao-proximo" disabled>Próximo digimon</button>
     </footer>
-    <script src="/digi_analyzer/js/api.js"></script>
-    <script src="/digi_analyzer/js/info.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/info.js"></script>
 </body>
 </html>
